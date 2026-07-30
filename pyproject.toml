@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "multires-uav-risk-map-path-planning"
+version = "0.1.0"
+description = "Multiresolution UAV risk map path planning"
+authors = ["Mohammad Hameed"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.12,<3.14"
+numpy = "^2.1"
+pandas = "^2.2"
+scipy = "^1.14"
+psycopg2-binary = "^2.9"
+sqlalchemy = "^2.0"
+pyproj = "^3.6"
+geopy = "^2.4"
+pyyaml = "^6.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

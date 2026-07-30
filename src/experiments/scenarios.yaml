@@ -1,0 +1,195 @@
+# UAV BVLOS path scenarios for Alberta evaluation.
+#
+# Coordinates are EPSG:3857 (Web Mercator, meters), same CRS as the LSQ and
+# PostGIS geometry columns. Start and end altitudes are meters AGL.
+#
+# Scenario naming: <region>_<id>_<distance_class>_<descriptor>
+#   distance_class: s (<1km), m (1-3km), l (3-10km), xl (>10km)
+#
+# Start/end points chosen to (a) have plausible BVLOS operational motivation,
+# (b) span short/medium/long distances for each region, and (c) avoid forcing
+# endpoints into impassable cells when possible. The experiment runner snaps
+# each endpoint to the nearest passable LSQ leaf if the exact point falls in
+# an impassable cell; scenarios that cannot be snapped within 500 m are
+# marked INFEASIBLE in the results.
+
+scenarios:
+  # =========================================================================
+  # Calgary small (5km x 5km downtown core, for quick validation)
+  # =========================================================================
+  # All calgary_small scenarios use 120m AGL (above most downtown buildings)
+  # to ensure path feasibility. The downtown 5km core has dense ~50-100m
+  # buildings that render 60m AGL largely impassable - a correct but
+  # inconvenient property of the risk model. Scenarios at 120m exercise
+  # the typical BVLOS ceiling.
+  - id: cal_small_01_s_downtown_hop_120
+    region: calgary_small
+    description: Short downtown hop at 120m AGL
+    start: {x: -12699500, y: 6630000, z: 120}
+    end:   {x: -12696500, y: 6627500, z: 120}
+
+  - id: cal_small_02_s_E_to_W_120
+    region: calgary_small
+    description: East to west across downtown at 120m
+    start: {x: -12696800, y: 6629000, z: 120}
+    end:   {x: -12700000, y: 6629000, z: 120}
+
+  - id: cal_small_03_s_altitude_change_120
+    region: calgary_small
+    description: Same x/y mild altitude change within 120m layer
+    start: {x: -12698500, y: 6628500, z: 120}
+    end:   {x: -12697500, y: 6629500, z: 120}
+
+  - id: cal_small_04_s_corner_to_corner_120
+    region: calgary_small
+    description: NW corner to SE corner of 5km region at 120m
+    start: {x: -12700500, y: 6631000, z: 120}
+    end:   {x: -12696000, y: 6627000, z: 120}
+
+  - id: cal_small_05_s_diag_120
+    region: calgary_small
+    description: NE to SW diagonal at 120m
+    start: {x: -12696500, y: 6630500, z: 120}
+    end:   {x: -12700000, y: 6627500, z: 120}
+
+  # Cross-altitude additions: same downtown core, force vertical edges in
+  # the search graph by giving start.z != end.z. These exercise the layered
+  # structure that scenarios 01-05 deliberately avoided for in-layer baseline.
+  - id: cal_small_06_xs_60_to_120_climb
+    region: calgary_small
+    description: NW corner at 60m climbing to SE corner at 120m (cross-layer)
+    start: {x: -12700500, y: 6631000, z: 60}
+    end:   {x: -12696000, y: 6627000, z: 120}
+
+  - id: cal_small_07_xs_120_to_60_descend
+    region: calgary_small
+    description: East to west descent (120m to 60m) across downtown
+    start: {x: -12696800, y: 6629000, z: 120}
+    end:   {x: -12700000, y: 6629000, z: 60}
+
+  # =========================================================================
+  # Calgary (20 km x 20 km centered on downtown)
+  # Region bounds (EPSG:3857): x in [-12708426, -12688426], y in [6619204, 6639204]
+  # Scenarios span NW suburbs, NE residential, SE/SW areas where tall
+  # building density is low, at 90-120m AGL. Downtown core (central 3km^2)
+  # is intentionally avoided - VRC correctly flags it as fragmented by
+  # tall office towers (Bow Tower 236m, Telus Sky 222m) even at 120m AGL.
+  # See Discussion (Threats to Validity) for scope rationale.
+  # =========================================================================
+  - id: calgary_01_nw_suburb_hop_120
+    region: calgary
+    description: NW quadrant suburban hop (Montgomery to Bowness)
+    start: {x: -12707000, y: 6633500, z: 120}
+    end:   {x: -12703500, y: 6636500, z: 120}
+
+  - id: calgary_02_ne_residential_120
+    region: calgary
+    description: NE residential crosstown (Beddington to Marlborough area)
+    start: {x: -12696000, y: 6636500, z: 120}
+    end:   {x: -12691000, y: 6631500, z: 120}
+
+  - id: calgary_03_sw_to_se_90
+    region: calgary
+    description: SW residential to SE (Lakeview to Lake Bonavista area) at 90m
+    start: {x: -12703500, y: 6623500, z: 90}
+    end:   {x: -12693500, y: 6621500, z: 90}
+
+  - id: calgary_04_crosstown_perimeter_120
+    region: calgary
+    description: West perimeter to east perimeter avoiding downtown core
+    start: {x: -12706500, y: 6632000, z: 120}
+    end:   {x: -12690500, y: 6632500, z: 120}
+
+  - id: calgary_05_nw_to_se_diagonal_120
+    region: calgary
+    description: NW Tuscany-area to SE Seton-area long diagonal
+    start: {x: -12706500, y: 6637500, z: 120}
+    end:   {x: -12690500, y: 6620500, z: 120}
+
+  # Cross-altitude additions. Force layer transitions across urban density
+  # gradients to demonstrate that multiple altitudes are not redundant.
+  - id: calgary_06_l_30_to_120_climb
+    region: calgary
+    description: West perimeter at 30m climbing east at 120m (avoid downtown via clearer 120m layer)
+    start: {x: -12706500, y: 6632000, z: 30}
+    end:   {x: -12690500, y: 6632500, z: 120}
+
+  - id: calgary_07_m_60_to_120_avoid_tall
+    region: calgary
+    description: Short NE residential at 60m bumping up to 120m to clear a tall-building corridor
+    start: {x: -12696000, y: 6636500, z: 60}
+    end:   {x: -12691000, y: 6631500, z: 120}
+
+  # =========================================================================
+  # Calgary -> Banff corridor (150 x 50 km)
+  # Region bounds (EPSG:3857): x in [-12865609, -12715609], y in [6608685, 6658685]
+  # Spans dense urban (east edge) -> foothills -> Canmore -> Banff townsite
+  # (west edge). Provides the wide intra-LSQ risk-dynamic-range demonstration
+  # and a non-trivial fraction of cross-altitude scenarios.
+  # =========================================================================
+  - id: corr_01_xl_calgary_to_canmore
+    region: calgary_banff_corridor
+    description: Calgary NW Tuscany to Canmore downtown - long urban-to-mountain climb
+    start: {x: -12720478, y: 6644321, z: 60}
+    end:   {x: -12840703, y: 6637229, z: 120}
+
+  - id: corr_02_xl_calgary_to_banff
+    region: calgary_banff_corridor
+    description: Calgary western suburb to Banff townsite - headline long-distance traversal at 120m
+    start: {x: -12723817, y: 6628372, z: 120}
+    end:   {x: -12865193, y: 6653195, z: 120}
+
+  - id: corr_03_l_foothills_corridor
+    region: calgary_banff_corridor
+    description: Cochrane foothills to Kananaskis Village - climb over a ridge at 30m start
+    start: {x: -12742742, y: 6654971, z: 30}
+    end:   {x: -12817326, y: 6608920, z: 90}
+
+  - id: corr_04_m_canmore_to_banff
+    region: calgary_banff_corridor
+    description: Canmore to Banff townsite - mid-distance valley transit at 90m
+    start: {x: -12840703, y: 6637229, z: 90}
+    end:   {x: -12865193, y: 6653195, z: 90}
+
+  - id: corr_05_l_rural_to_urban_descend
+    region: calgary_banff_corridor
+    description: Open foothills west of Cochrane descending into Calgary NW suburbs
+    start: {x: -12790000, y: 6650000, z: 90}
+    end:   {x: -12723817, y: 6628372, z: 30}
+
+  # =========================================================================
+  # Bow Valley (35 x 35 km, Canmore-Banff area)
+  # Region bounds (EPSG:3857): x in [-12869335, -12834335], y in [6626821, 6661821]
+  # Tight, steep valley with both townsites and surrounding wilderness;
+  # altitudes include a 5th layer at 150 m AGL to give cross-altitude paths
+  # real room to climb.
+  # =========================================================================
+  - id: bow_01_s_canmore_xover_climb
+    region: bow_valley
+    description: East Canmore to west Canmore across the Bow River - short forced climb
+    start: {x: -12835137, y: 6635457, z: 30}
+    end:   {x: -12847382, y: 6639001, z: 90}
+
+  - id: bow_02_l_canmore_to_banff_townsite
+    region: bow_valley
+    description: Canmore downtown to Banff townsite - urban-to-urban over wilderness valley
+    start: {x: -12840703, y: 6637229, z: 60}
+    end:   {x: -12865193, y: 6653195, z: 60}
+
+  - id: bow_03_s_townsite_climb
+    region: bow_valley
+    description: Banff townsite to slopes above (toward Mt Norquay) - extreme climb 30m to 150m
+    start: {x: -12865193, y: 6653195, z: 30}
+    end:   {x: -12865193, y: 6660000, z: 150}
+
+  - id: bow_04_l_canmore_to_banff_120m
+    region: bow_valley
+    description: Canmore to Banff at 120m (paired with bow_02 at 60m for per-altitude risk-field comparison)
+    start: {x: -12840703, y: 6637229, z: 120}
+    end:   {x: -12865193, y: 6653195, z: 120}
+
+  - id: bow_05_l_corner_to_corner
+    region: bow_valley
+    description: NW corner to SE corner - long diagonal across mixed mountain/townsite terrain
+    start: {x: -12867000, y: 6660000, z: 60}
+    end:   {x: -12836000, y: 6628000, z: 120}
